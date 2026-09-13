@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meadow Guardians: build a living ecosystem, experiment with sun and water, and restore balance. About age 9.">
+  <meta name="color-scheme" content="light dark">
+  <title>Meadow Guardians — Living Ecosystem</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='48' font-size='48'%3E🌿%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to main content</a>
+  <header class="header">
+    <h1>Meadow Guardians</h1>
+    <p>Build a habitat, test sunlight and water, and help a struggling ecosystem find balance again — using a simple, inspectable model.</p>
+    <div class="badges" aria-label="Lesson info">
+      <span class="badge">About age 9</span>
+      <span class="badge">10–15 minutes</span>
+      <span class="badge">No login · Offline OK</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="nav" aria-label="Lesson navigation">
+      <h2>Trail map</h2>
+      <ul class="nav-list">
+        <li><button type="button" class="nav-btn" data-panel="welcome" aria-current="page">Welcome<span class="st" id="st-welcome">Start here</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="build">1 · Build Habitat<span class="st" id="st-build">Not started</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="experiment">2 · Predict &amp; Experiment<span class="st" id="st-experiment">Not started</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="restore">3 · Restore Balance<span class="st" id="st-restore">Not started</span></button></li>
+        <li><button type="button" class="nav-btn" data-panel="summary">Trail Summary<span class="st" id="st-summary">Finish activities</span></button></li>
+      </ul>
+      <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" aria-label="Activities done" id="progBar"><span id="progFill"></span></div>
+      <p class="prog-label" id="progLabel">0 of 3 activities complete</p>
+      <button type="button" class="secondary" id="btnResetAll">Reset all progress</button>
+    </nav>
+
+    <main id="main">
+      <section id="panel-welcome" class="panel active" aria-labelledby="w-title">
+        <h2 id="w-title" tabindex="-1">Welcome, Guardian</h2>
+        <p class="lead">Living things need each other. <strong>Producers</strong> (plants) make food using sunlight and water. <strong>Herbivores</strong> eat plants. <strong>Predators</strong> eat other animals. This site uses a <em>simplified model</em> — not a real meadow.</p>
+        <div class="def">
+          Tap a word anytime: <strong>Producer</strong> = plant · <strong>Herbivore</strong> = plant-eater · <strong>Predator</strong> = hunter · <strong>Model value</strong> = a teaching number from 0–100, not a lab measurement.
+        </div>
+        <div class="callout">
+          <ol>
+            <li><strong>Build</strong> a habitat with at least 2 plants, 2 plant-eaters, and 1 hunter.</li>
+            <li><strong>Predict</strong> what sun or water changes will do, then step the model.</li>
+            <li><strong>Restore</strong> an unfamiliar wetland-edge crisis.</li>
+          </ol>
+          <p>You can pause, step one day at a time, and reset without reloading.</p>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="btnStart">Start: Build Habitat</button>
+          <button type="button" class="secondary" id="btnKeys">Keyboard tips</button>
+        </div>
+        <div class="feedback" id="welcomeFb" hidden></div>
+      </section>
+
+      <section id="panel-build" class="panel" hidden aria-labelledby="b-title">
+        <h2 id="b-title" tabindex="-1">1 · Build a Habitat</h2>
+        <p class="lead">Pick living things for a meadow (or mix in wetland friends). Watch the food relationships appear — arrows mean energy/food goes to the consumer.</p>
+        <div class="grid2">
+          <div class="card">
+            <h3>Choose organisms</h3>
+            <p class="lead">Use the buttons (no dragging needed). Aim for 2+ producers, 2+ herbivores, 1 predator.</p>
+            <div class="species-grid" id="speciesPicker" role="group" aria-label="Organism picker"></div>
+            <div class="btn-row">
+              <button type="button" id="buildHealthy">Load healthy example</button>
+              <button type="button" class="secondary" id="buildClear">Clear choices</button>
+              <button type="button" class="ghost" id="buildHint">Hint</button>
+            </div>
+            <div class="feedback" id="buildFb" hidden role="status"></div>
+          </div>
+          <div class="card">
+            <h3>Relationships &amp; levels</h3>
+            <div class="pills" id="buildPills"></div>
+            <h4>Food links (energy to consumer)</h4>
+            <ul class="edge-list" id="edgeList"><li>Select organisms to see links.</li></ul>
+            <h4>Population meters <span class="lead">(model 0–100)</span></h4>
+            <div id="buildMeters"></div>
+            <div class="table-wrap" style="margin-top:.6rem">
+              <table class="data" id="buildTable">
+                <caption>Population table</caption>
+                <thead><tr><th>Organism</th><th>Role</th><th>Level</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="buildStep">Step 1 model day</button>
+              <button type="button" class="secondary" id="buildReset">Reset populations</button>
+            </div>
+            <div class="feedback" id="buildStepFb" hidden role="status"></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="buildDone">Mark Build complete → Experiment</button>
+        </div>
+      </section>
+
+      <section id="panel-experiment" class="panel" hidden aria-labelledby="e-title">
+        <h2 id="e-title" tabindex="-1">2 · Predict &amp; Experiment</h2>
+        <p class="lead">Choose a starting scenario, make a prediction, change sun or water, then step the model and compare.</p>
+        <div class="grid2">
+          <div class="card">
+            <h3>Starting scenarios</h3>
+            <div class="choice-grid" id="scenarioChoices" role="group" aria-label="Scenarios"></div>
+            <div class="field">
+              <label for="sunSlider">Sunlight (model 0–100)</label>
+              <input type="range" id="sunSlider" min="0" max="100" value="70">
+              <span id="sunLabel">70</span>
+            </div>
+            <div class="field">
+              <label for="waterSlider">Water (model 0–100)</label>
+              <input type="range" id="waterSlider" min="0" max="100" value="70">
+              <span id="waterLabel">70</span>
+            </div>
+            <h3>Your prediction</h3>
+            <p>If I lower water a lot, plants will mostly…</p>
+            <div class="choice-grid" role="group" aria-label="Prediction">
+              <button type="button" data-pred="shrink" aria-pressed="false">Shrink / struggle</button>
+              <button type="button" data-pred="grow" aria-pressed="false">Grow quickly</button>
+              <button type="button" data-pred="same" aria-pressed="false">Stay the same</button>
+              <button type="button" class="secondary" id="predSkip">Skip prediction</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="expStep">Step simulation</button>
+              <button type="button" class="secondary" id="expStep3">Step ×3</button>
+              <button type="button" class="secondary" id="expPause">Pause note</button>
+              <button type="button" class="secondary" id="expReset">Reset scenario</button>
+              <button type="button" class="ghost" id="expHint">Hint</button>
+            </div>
+            <div class="feedback" id="expFb" hidden role="status"></div>
+          </div>
+          <div class="card">
+            <h3>Inspect results</h3>
+            <div class="legend"><span><span class="sw" style="background:var(--sun)"></span>Sun</span><span><span class="sw" style="background:var(--water)"></span>Water</span><span><span class="sw" style="background:var(--prod)"></span>Plant</span><span><span class="sw" style="background:var(--herb)"></span>Herbivore</span><span><span class="sw" style="background:var(--predator)"></span>Predator</span></div>
+            <div id="expMeters"></div>
+            <div class="table-wrap" style="margin-top:.6rem">
+              <table class="data" id="expTable">
+                <caption>Resources &amp; populations</caption>
+                <thead><tr><th>Name</th><th>Model value</th><th>Notes</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="lead" id="expLog">Step log will appear here.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="expDone">Mark Experiment complete → Restore</button>
+        </div>
+      </section>
+
+      <section id="panel-restore" class="panel" hidden aria-labelledby="r-title">
+        <h2 id="r-title" tabindex="-1">3 · Restore Balance</h2>
+        <p class="lead">New place! A dry wetland edge with reeds, clover, ducks, grasshoppers, and a hawk. Diagnose the problem and repair it.</p>
+        <div class="grid2">
+          <div class="card">
+            <h3>Crisis controls</h3>
+            <p id="crisisBlurb" class="lead"></p>
+            <div class="field">
+              <label for="rSun">Sunlight</label>
+              <input type="range" id="rSun" min="0" max="100" value="80">
+              <span id="rSunLabel">80</span>
+            </div>
+            <div class="field">
+              <label for="rWater">Water</label>
+              <input type="range" id="rWater" min="0" max="100" value="18">
+              <span id="rWaterLabel">18</span>
+            </div>
+            <h4>Swap or add organisms</h4>
+            <div class="species-grid" id="restorePicker"></div>
+            <div class="btn-row">
+              <button type="button" id="rStep">Step day</button>
+              <button type="button" class="secondary" id="rStep3">Step ×3</button>
+              <button type="button" class="secondary" id="rReload">Reload crisis</button>
+              <button type="button" class="ghost" id="rHint">Scaffold</button>
+            </div>
+            <div class="feedback" id="rFb" hidden role="status"></div>
+          </div>
+          <div class="card">
+            <h3>Health &amp; evidence</h3>
+            <div class="pills"><span class="pill" id="healthPill">Health score: —</span><span class="pill" id="stepPill">Day: 0</span></div>
+            <div id="rMeters"></div>
+            <div class="table-wrap" style="margin-top:.6rem">
+              <table class="data" id="rTable">
+                <caption>Crisis populations</caption>
+                <thead><tr><th>Organism</th><th>Level</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="lead" id="rLog">What changed will show here.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="rDone">Mark Restore complete → Summary</button>
+        </div>
+      </section>
+
+      <section id="panel-summary" class="panel" hidden aria-labelledby="s-title">
+        <h2 id="s-title" tabindex="-1">Trail summary</h2>
+        <div class="callout" id="summaryBody"><p>Complete all three activities to unlock your Guardian debrief.</p></div>
+        <div class="btn-row">
+          <button type="button" id="sumReplay">Replay from Welcome</button>
+          <button type="button" class="secondary" id="sumPractice">Next practice idea</button>
+        </div>
+        <div class="feedback" id="practiceFb" hidden></div>
+      </section>
+    </main>
+  </div>
+  <footer class="footer">Meadow Guardians · MIT · No ads or tracking · Progress stays in this browser only (optional). Model values are for learning, not real measurements.</footer>
+  <script src="js/ecosystem-model.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
