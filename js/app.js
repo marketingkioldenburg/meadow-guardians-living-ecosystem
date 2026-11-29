@@ -238,9 +238,11 @@
     $('#stepPill').textContent = 'Day: ' + eco.step;
     const last = eco.log[eco.log.length - 1];
     $('#rLog').textContent = last ? 'Day ' + last.step + ': ' + last.summary : 'Adjust water/sun or organisms, then step.';
-    if (hs >= 45 && eco.water >= 40 && eco.step >= 2) {
-      state.restoredOk = true;
+    state.restoredOk = hs >= 45 && eco.water >= 40 && eco.step >= 2;
+    if (state.restoredOk) {
       fb($('#rFb'), 'Looking better! Water is up and average life levels recovered in the model. Real wetlands are more complex — this only shows a teaching pattern.', 'ok');
+    } else if ($('#rFb').className === 'feedback ok') {
+      $('#rFb').hidden = true;
     }
   }
 
